@@ -137,3 +137,7 @@ python -m unittest discover -s tests -p "test_*.py"
 ## 多 Agent 流水線
 
 本 repo 是 [agent-relay](https://github.com/SanHsien/agent-relay) 多 Agent 派工與驗收流水線的一環（角色：派工路由與合約、獨立審查員軌道）。與 agent-relay 的整合規劃中（Phase 2、3）。協定規格與所有相關 repo 的總目錄見 agent-relay。
+
+---
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien)

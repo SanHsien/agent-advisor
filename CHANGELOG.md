@@ -8,6 +8,10 @@ Codex 版衍生自 [DannyMac180/sol-advisor](https://github.com/DannyMac180/sol-
 
 ---
 
+## 2026-12-21（Claude 跨 CLI 工人：放寬 Antigravity `agy -p`）
+
+依維護者 2026-12-21 決定（Antigravity 條款第 6 條允許「從另一個 harness 當工具或子代理呼叫」與「headless 模式使用 CLI」）改寫 Claude 版 `cross-cli.md` 政策說明：Claude Code、Codex、Hermes 等 agent 以未修改的官方 CLI 呼叫 `agy -p`（含 agent-relay `--run agy`）改為允許，並新增為第三種呼叫方式。仍禁止：OAuth token 轉給第三方軟體、包成原始模型代理（opencodex `google-antigravity`、antigravity-manager／8045、Hermes `custom:agy`）、修改或繞過 runtime、多人共用、規避偵測。移除 ROADMAP 中因舊政策而等待的「恢復跨 CLI 交給 Gemini 的建議」一列。舊的 2026-10-30 條目保留不改。
+
 ## 2026-11-22（Codex GPT-6.2 與週額度派工策略）
 
 Codex primary 預設改為 `gpt-6.2-sol/medium`，`gpt-6.2-astra/low` 為複雜工作替代選項；inspector 與 hook 支援新配對，保留舊配對相容。Codex plugin 升至 1.1.1。距週額度重置不足 24 小時且有已授權待辦時，依原本風險路由動態選擇合格輔助模型與必要驗證，目標用完剩餘訂閱額度；不為耗額度另派工作或重複驗證。

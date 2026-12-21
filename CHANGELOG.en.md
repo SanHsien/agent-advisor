@@ -9,6 +9,10 @@ The Codex edition is derived from
 
 ---
 
+## 2026-12-21 — Claude cross-CLI workers: relax Antigravity `agy -p`
+
+Per the maintainer's 2026-12-21 decision (Antigravity terms section 6 allows calling the CLI "as a tool or subagent from another harness" and "headless mode"), the Claude `cross-cli.md` policy note is rewritten: agents such as Claude Code, Codex and Hermes may call the unmodified official `agy -p` (including agent-relay `--run agy`), and it is listed as a third invocation method. Still prohibited: passing the OAuth token to third-party software, wrapping it as a raw model proxy (opencodex `google-antigravity`, antigravity-manager / 8045, Hermes `custom:agy`), modifying or bypassing the runtime, sharing the subscription among people, and evading detection. The ROADMAP row "restore cross-CLI hand-off to Gemini", which waited on the old policy, is removed. The older 2026-10-30 entry is left unchanged.
+
 ## 2026-11-22 — Codex GPT-6.2 and weekly allowance routing
 
 The Codex primary default is now `gpt-6.2-sol/medium`, with `gpt-6.2-astra/low` for exceptional complex work. The inspector and hook support both new pairs while retaining legacy compatibility; the Codex plugin is version 1.1.1. Within 24 hours of a weekly allowance reset, authorized pending work may use a stronger eligible auxiliary and necessary verification within its selected risk route to aim to use the remaining subscription allowance. Do not dispatch or repeat work just to consume allowance.

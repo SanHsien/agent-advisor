@@ -18,10 +18,10 @@ skill 一樣是按需喚起的：Claude 判斷任務相關才讀，或使用者�
 
 ~~~json
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "effortLevel": "medium",
   "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-5-5"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-5-6"
   }
 }
 ~~~
@@ -36,7 +36,7 @@ skill 一樣是按需喚起的：Claude 判斷任務相關才讀，或使用者�
 | 互動指令 | `/effort <level>`（會寫回 settings.json） |
 | 環境變數 | `CLAUDE_CODE_EFFORT_LEVEL` |
 
-用完整 model id（`claude-opus-5-5`）比用 alias（`opus`）明確：alias 會被 launcher 旗標蓋掉，
+用完整 model id（`claude-opus-5-6`）比用 alias（`opus`）明確：alias 會被 launcher 旗標蓋掉，
 見陷阱 2。
 
 ### Subagent 的 model 與 effort

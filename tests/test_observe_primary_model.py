@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import pathlib
 import subprocess
 import sys
@@ -155,6 +156,33 @@ class HookRegistration(unittest.TestCase):
         self.assertEqual(len(entries), 1)
         self.assertIn("observe_primary_model.py", entries[0]["command"])
         self.assertTrue(HOOK.is_file())
+
+    def test_registered_commands_start_in_a_real_shell(self) -> None:
+        """Codex expands only the braced ${PLUGIN_ROOT}; a bare $PLUGIN_ROOT fails on Windows."""
+        config = json.loads(HOOKS_CONFIG.read_text(encoding="utf-8"))
+        entry = config["hooks"]["UserPromptSubmit"][0]["hooks"][0]
+        for key in ("command", "commandWindows"):
+            self.assertIn("${PLUGIN_ROOT}/", entry[key])
+        windows = sys.platform == "win32"
+        command = entry["commandWindows" if windows else "command"].replace(
+            "${PLUGIN_ROOT}", str(HOOK.parent.parent)
+        )
+        shells = [command]  # cmd.exe or /bin/sh
+        powershell = shutil.which("pwsh") or shutil.which("powershell")
+        if windows and powershell:
+            shells.append([powershell, "-NoProfile", "-Command", command])
+        for argv in shells:
+            with self.subTest(shell=type(argv).__name__):
+                result = subprocess.run(
+                    argv,
+                    shell=isinstance(argv, str),
+                    input=json.dumps(payload()),
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Agent Advisor model", result.stdout)
 
     def test_the_hook_declares_a_timeout(self) -> None:
         """A hook on every prompt must not be able to hang the session."""

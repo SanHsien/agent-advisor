@@ -8,6 +8,10 @@ Codex 版衍生自 [DannyMac180/sol-advisor](https://github.com/DannyMac180/sol-
 
 ---
 
+## 2026-12-23（Codex 模型提示 hook 在 Windows 無法啟動）
+
+`hooks.json` 原本寫 `$PLUGIN_ROOT`，在 Windows 的 cmd／PowerShell 都不會展開，每次送出提示都顯示 `UserPromptSubmit Failed`。改用 Codex 自己會展開的 `${PLUGIN_ROOT}`，並加上 `commandWindows`（用 `python`）；新增會實際在 shell 啟動該指令的回歸測試。Codex plugin 升至 1.1.2，更新後需重新信任該 hook。
+
 ## 2026-12-21（Claude 跨 CLI 工人：放寬 Antigravity `agy -p`）
 
 依維護者 2026-12-21 決定（Antigravity 條款第 6 條允許「從另一個 harness 當工具或子代理呼叫」與「headless 模式使用 CLI」）改寫 Claude 版 `cross-cli.md` 政策說明：Claude Code、Codex、Hermes 等 agent 以未修改的官方 CLI 呼叫 `agy -p`（含 agent-relay `--run agy`）改為允許，並新增為第三種呼叫方式。仍禁止：OAuth token 轉給第三方軟體、包成原始模型代理（opencodex `google-antigravity`、antigravity-manager／8045、Hermes `custom:agy`）、修改或繞過 runtime、多人共用、規避偵測。移除 ROADMAP 中因舊政策而等待的「恢復跨 CLI 交給 Gemini 的建議」一列。舊的 2026-10-30 條目保留不改。

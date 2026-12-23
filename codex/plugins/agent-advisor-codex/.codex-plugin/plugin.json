@@ -1,6 +1,6 @@
 {
   "name": "agent-advisor-codex",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Agent Advisor for Codex: GPT-6.2 Sol / Medium by default, with Luna / Medium and GPT-6.2 Astra / Low alternatives, declares solo, delegate, audit, or exceptional full delivery before work begins.",
   "author": {
     "name": "Daniel McAteer",

@@ -29,7 +29,7 @@ Assert-True ($rootMarket.plugins[0].name -eq 'agent-advisor-codex') 'root Codex 
 Assert-True ($rootMarket.plugins[0].source.path -eq './codex/plugins/agent-advisor-codex') 'root Codex source is wrong'
 Assert-True ($localMarket.plugins[0].source.path -eq './plugins/agent-advisor-codex') 'Codex-local source is wrong'
 Assert-True ($manifest.name -eq 'agent-advisor-codex') 'manifest plugin ID is wrong'
-Assert-True ($manifest.version -eq '1.1.1') 'manifest version changed unexpectedly'
+Assert-True ($manifest.version -eq '1.1.2') 'manifest version changed unexpectedly'
 Assert-True ($manifest.interface.displayName -eq 'Agent Advisor for Codex') 'manifest product name is wrong'
 Assert-True ($manifest.author.name -eq 'Daniel McAteer') 'original author attribution is missing'
 Write-Host 'PASS: Codex marketplace, manifest, product name, and attribution'

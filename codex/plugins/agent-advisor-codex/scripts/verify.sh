@@ -40,7 +40,7 @@ assert root_market["plugins"][0]["name"] == "agent-advisor-codex"
 assert root_market["plugins"][0]["source"]["path"] == "./codex/plugins/agent-advisor-codex"
 assert local_market["plugins"][0]["source"]["path"] == "./plugins/agent-advisor-codex"
 assert manifest["name"] == "agent-advisor-codex"
-assert manifest["version"] == "1.1.1"
+assert manifest["version"] == "1.1.2"
 assert manifest["interface"]["displayName"] == "Agent Advisor for Codex"
 assert manifest["author"]["name"] == "Daniel McAteer"
 

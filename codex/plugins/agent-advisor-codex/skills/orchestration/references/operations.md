@@ -257,6 +257,6 @@ git status --short
 git diff --stat
 ~~~
 
-The verifier covers the Agent Advisor for Codex 1.1.1 manifest, exact three-role
+The verifier covers the Agent Advisor for Codex 1.1.2 manifest, exact three-role
 TOMLs, selective-routing and primary-attestation contracts, installer safety fixtures,
 JSON/TOML validity, and shell syntax.

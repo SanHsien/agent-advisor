@@ -9,6 +9,10 @@ The Codex edition is derived from
 
 ---
 
+## 2026-12-23 — Codex model advisory hook could not start on Windows
+
+`hooks.json` used `$PLUGIN_ROOT`, which neither cmd nor PowerShell expands, so every prompt showed `UserPromptSubmit Failed`. It now uses `${PLUGIN_ROOT}`, which Codex expands itself, plus `commandWindows` (using `python`). A regression test starts the registered command in a real shell. The Codex plugin is now 1.1.2; the hook must be trusted again after updating.
+
 ## 2026-12-21 — Claude cross-CLI workers: relax Antigravity `agy -p`
 
 Per the maintainer's 2026-12-21 decision (Antigravity terms section 6 allows calling the CLI "as a tool or subagent from another harness" and "headless mode"), the Claude `cross-cli.md` policy note is rewritten: agents such as Claude Code, Codex and Hermes may call the unmodified official `agy -p` (including agent-relay `--run agy`), and it is listed as a third invocation method. Still prohibited: passing the OAuth token to third-party software, wrapping it as a raw model proxy (opencodex `google-antigravity`, antigravity-manager / 8045, Hermes `custom:agy`), modifying or bypassing the runtime, sharing the subscription among people, and evading detection. The ROADMAP row "restore cross-CLI hand-off to Gemini", which waited on the old policy, is removed. The older 2026-10-30 entry is left unchanged.

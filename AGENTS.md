@@ -43,8 +43,9 @@ Use Traditional Chinese for user-facing collaboration unless the user asks other
 
 ## 自動化檢查的範圍（別再重新推導）
 
-- `ci.yml`：Windows 權威 gate（`tools/dev_check.ps1`）、四個平台的 Ubuntu POSIX verifier，
-  以及倉庫層單元測試（stdlib `unittest`，無外部依賴，`tests/`）。
+- `ci.yml`：Windows 權威 gate（`tools/dev_check.ps1`），含各平台的 PowerShell verifier
+  與倉庫層單元測試（stdlib `unittest`，無外部依賴，`tests/`）。2026-12-26 起不再跑 Ubuntu job：
+  維護者只使用 Windows；`verify.sh` 只在 PATH 上有 bash、jq、python3、rg 時由 gate 順便跑。
 - 測試用 `unittest` 不用 pytest：這個 repo 沒有套件 manifest，也沒打算為了測試多一個依賴。
   新增可執行腳本就要在 `tests/` 補對應的合約測試——修復類腳本尤其要涵蓋 dry-run、備份、
   冪等、壞輸入拒絕改寫這四項。

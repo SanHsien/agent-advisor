@@ -99,6 +99,15 @@ Upstream `main` unchanged at `37b75cad...` (0 new commits); no new issues. One n
   取消每個新 task 的重複確認。
 - 沒有 cherry-pick upstream PR，也沒有對 upstream 進行任何 write action。
 
+## 2027-01-02：PR #33、#34 改為採用設計
+
+觸發條件：OpenAI 於 2026-12-23 讓 GPT-5.6 Sol、Terra 退役，維護者要求更新各 agent 的模型。
+
+- 角色對應：Luna → `gpt-6-luna`／max、Terra → `gpt-6.1-terra`／high（PR #34 的讀法，維持同一級別）、reviewer → `gpt-6.2-sol`／high（與 primary 預設同版）。推理強度沒有新的實測依據，維持不變。
+- 只移植「用 SHA-256 指紋辨認舊範本再升級」的設計，程式自行撰寫，指紋是本 fork 1.1.2 的三份範本。概念來自 PR #33 作者與 Chamotrans/Sol-Advisor-GPT6（`4293718`）。
+- 兩個平台的驗證都涵蓋：檢查模式不通過、改過的檔案拒絕覆寫且不留半套修改、逐檔備份、重複執行不變。
+- 沒有對上游做任何寫入。
+
 ## Next review triggers
 
 只在下列事件發生時重查相應項目，不重跑整份 ledger：
@@ -111,14 +120,7 @@ Upstream `main` unchanged at `37b75cad...` (0 new commits); no new issues. One n
    驗證新舊 task 與 compaction 行為後，再評估是否能移除 standing attestation。
 4. Upstream 恢復 MCP／`PLUGIN_DATA`：才重查 issue #20／PR #22；不能把 v0.5
    ACL patch 直接套在不存在的 surface。
-5. 重查 PR #33 與 PR #34（GPT-6 輔助角色 pin）：任一成立才做——(a) fresh task 啟動
-   `gpt-5.6-luna`／`gpt-5.6-terra`／`gpt-5.6-sol` 輔助角色時，host 回報 unknown 或
-   retired model 的 exact 錯誤；(b) 維護者決定輔助角色的 GPT-6 對應（含 Terra 是對應
-   `gpt-6-sol` 還是 `gpt-6.1-terra`）與成本取捨；(c) 上游 merge 其中任一個 PR。採用時移植
-   設計、不移植 diff：三個 TOML 的 pin、`WORKFLOW.zh-TW.md`／`operations.md`／
-   `role-contracts.md` 的角色表，以及 `verify.sh`／`verify.ps1`，並替本 fork 現行三份
-   template 在 `install-agents.sh` 與 `install-agents.ps1` 各補自己的 SHA-256 遷移
-   指紋（自訂過的 profile 仍須拒絕改寫，附 dry-run／備份／冪等／壞輸入四項測試）。
+5. PR #33、PR #34 已於 2027-01-02 依下方裁決處理，不再列為待重查；上游合併其中一個時只核對安裝器遷移做法有無新修正。
 
 ## 分支
 

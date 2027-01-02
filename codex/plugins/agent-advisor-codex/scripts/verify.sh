@@ -40,14 +40,14 @@ assert root_market["plugins"][0]["name"] == "agent-advisor-codex"
 assert root_market["plugins"][0]["source"]["path"] == "./codex/plugins/agent-advisor-codex"
 assert local_market["plugins"][0]["source"]["path"] == "./plugins/agent-advisor-codex"
 assert manifest["name"] == "agent-advisor-codex"
-assert manifest["version"] == "1.1.2"
+assert manifest["version"] == "1.1.3"
 assert manifest["interface"]["displayName"] == "Agent Advisor for Codex"
 assert manifest["author"]["name"] == "Daniel McAteer"
 
 expected = {
-    "agent-advisor-codex-luna-implementer.toml": ("agent_advisor_codex_luna_implementer", "gpt-5.6-luna", "max"),
-    "agent-advisor-codex-terra-implementer.toml": ("agent_advisor_codex_terra_implementer", "gpt-5.6-terra", "high"),
-    "agent-advisor-codex-sol-reviewer.toml": ("agent_advisor_codex_sol_reviewer", "gpt-5.6-sol", "high"),
+    "agent-advisor-codex-luna-implementer.toml": ("agent_advisor_codex_luna_implementer", "gpt-6-luna", "max"),
+    "agent-advisor-codex-terra-implementer.toml": ("agent_advisor_codex_terra_implementer", "gpt-6.1-terra", "high"),
+    "agent-advisor-codex-sol-reviewer.toml": ("agent_advisor_codex_sol_reviewer", "gpt-6.2-sol", "high"),
 }
 agents = plugin / "agents"
 assert {p.name for p in agents.glob("*.toml")} == set(expected)
@@ -120,6 +120,27 @@ printf '%s\n' modified >> "$clean/agent-advisor-codex-terra-implementer.toml"
 if sh "$installer" --target-dir "$clean" --check-role terra >/dev/null 2>&1; then fail 'modified Terra role was accepted'; fi
 sh "$installer" --target-dir "$clean" --check-role luna --check-role sol
 if sh "$installer" --target-dir "$clean" >/dev/null 2>&1; then fail 'conflicting install was accepted'; fi
+
+# A 1.1.2 profile is the shipped template with the old model name.
+upgrade=$tmp_dir/upgrade
+sh "$installer" --target-dir "$upgrade"
+for pair in luna-implementer:gpt-6-luna:gpt-5.6-luna terra-implementer:gpt-6.1-terra:gpt-5.6-terra sol-reviewer:gpt-6.2-sol:gpt-5.6-sol; do
+  name=${pair%%:*} rest=${pair#*:}
+  profile=$upgrade/agent-advisor-codex-$name.toml
+  sed "s/${rest%%:*}/${rest#*:}/" "$profile" > "$tmp_dir/old.toml" && cp -- "$tmp_dir/old.toml" "$profile"
+done
+if sh "$installer" --target-dir "$upgrade" --check >/dev/null 2>&1; then fail 'outdated roles passed the check'; fi
+luna=$upgrade/agent-advisor-codex-luna-implementer.toml
+cp -- "$luna" "$tmp_dir/luna-old.toml"
+printf '%s\n' '# mine' >> "$luna"
+if sh "$installer" --target-dir "$upgrade" >/dev/null 2>&1; then fail 'edited 1.1.2 profile was replaced'; fi
+[ "$(ls "$upgrade" | grep -c 'bak-' || true)" = 0 ] || fail 'refused upgrade left partial changes'
+cp -- "$tmp_dir/luna-old.toml" "$luna"
+sh "$installer" --target-dir "$upgrade"
+sh "$installer" --target-dir "$upgrade" --check
+sh "$installer" --target-dir "$upgrade"
+[ "$(ls "$upgrade" | grep -c 'bak-')" = 3 ] || fail 'upgrade did not keep one backup per role'
+cmp -s "$luna".bak-* "$tmp_dir/luna-old.toml" || fail 'backup differs from the previous profile'
 pass 'Codex inspector and fail-closed installer fixtures'
 
 sh -n "$installer"

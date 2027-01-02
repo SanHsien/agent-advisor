@@ -19,8 +19,8 @@ Windows-first fork、安裝、四種 route、委派工作包、驗證與維護�
 ## Quick start
 
 You need a current Codex CLI or ChatGPT desktop app with plugins enabled,
-GPT-6.2 Sol / Medium (default), GPT-6 Luna / Medium, or GPT-6.2 Astra / Low for the primary session, native custom-agent support, and jq. GPT-5.6
-Luna / Max or Terra / High access is needed only when the selected route delegates.
+GPT-6.2 Sol / Medium (default), GPT-6 Luna / Medium, or GPT-6.2 Astra / Low for the primary session, native custom-agent support, and jq. GPT-6
+Luna / Max or GPT-6.1 Terra / High access is needed only when the selected route delegates.
 Maintainer POSIX verification also requires Python 3.11+ because `verify.sh` uses
 the standard-library `tomllib` module, as documented in upstream
 [PR #24](https://github.com/DannyMac180/sol-advisor/pull/24) and

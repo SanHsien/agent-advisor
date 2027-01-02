@@ -66,12 +66,13 @@ $installer = Join-Path $pluginDir 'scripts/install-agents.ps1'
 
 | 原生角色 | 固定 model / effort | 用途 |
 | --- | --- | --- |
-| agent_advisor_codex_luna_implementer | GPT-5.6 Luna / max | delegate/full 的 bounded 工作 |
-| agent_advisor_codex_terra_implementer | GPT-5.6 Terra / high | delegate/full 的判斷密集、高風險或大影響範圍工作 |
-| agent_advisor_codex_sol_reviewer | GPT-5.6 Sol / high | 僅 audit/full 的 fresh read-only review |
+| agent_advisor_codex_luna_implementer | GPT-6 Luna / max | delegate/full 的 bounded 工作 |
+| agent_advisor_codex_terra_implementer | GPT-6.1 Terra / high | delegate/full 的判斷密集、高風險或大影響範圍工作 |
+| agent_advisor_codex_sol_reviewer | GPT-6.2 Sol / high | 僅 audit/full 的 fresh read-only review |
 
 安裝器是 fail-closed：modified、conflict、unsafe、非 regular file、symlink
-或 reparse point 不會被覆寫；明確傳入 null 或空白 -TargetDir 也不會退回
+或 reparse point 不會被覆寫。只有和 1.1.2 版範本逐位元組相同的舊角色檔會升級，
+原檔先另存成同名加 `.bak-<雜湊前 8 碼>`；明確傳入 null 或空白 -TargetDir 也不會退回
 CODEX_HOME。遇到拒絕時，先檢查精準目標，再決定是否由使用者處理，不要
 盲目重試或改用另一個角色。
 

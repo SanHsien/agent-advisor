@@ -8,6 +8,12 @@ Codex 版衍生自 [DannyMac180/sol-advisor](https://github.com/DannyMac180/sol-
 
 ---
 
+## 2027-01-02（Codex 輔助角色改用現行模型）
+
+三個 Codex 輔助角色改為 GPT-6 Luna / max、GPT-6.1 Terra / high、GPT-6.2 Sol / high。官方已在 2026-12-23 讓 GPT-5.6 Sol、Terra 退役；改用同級新版，推理強度不變，點數單價較低。2027-01-02 用桌面版 Codex CLI 實際呼叫過三個新模型；獨立安裝的 0.150.0 CLI 太舊，對所有新模型都回 `model_not_found`。
+
+安裝器現在會升級「和 1.1.2 範本逐位元組相同」的角色檔，並先另存備份；使用者改過的檔案仍然拒絕覆寫。Codex plugin 升至 1.1.3。
+
 ## 2026-12-23（Codex 模型提示 hook 在 Windows 無法啟動）
 
 `hooks.json` 原本寫 `$PLUGIN_ROOT`，在 Windows 的 cmd／PowerShell 都不會展開，每次送出提示都顯示 `UserPromptSubmit Failed`。改用 Codex 自己會展開的 `${PLUGIN_ROOT}`，並加上 `commandWindows`（用 `python`）；新增會實際在 shell 啟動該指令的回歸測試。Codex plugin 升至 1.1.2，更新後需重新信任該 hook。

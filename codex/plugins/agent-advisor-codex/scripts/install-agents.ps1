@@ -29,9 +29,17 @@ function Get-State([string]$Destination, [string]$Template) {
         $expected = (Get-FileHash -LiteralPath $Template -Algorithm SHA256).Hash
     } catch { return 'unreadable' }
     if ($actual -eq $expected) { return 'current' }
+    if ($previousTemplates[(Split-Path -Leaf $Template)] -eq $actual) { return 'outdated' }
     return 'conflict'
 }
 
+# SHA-256 of the templates shipped in 1.1.2. Only these exact bytes may be upgraded;
+# a profile the user edited stays a conflict.
+$previousTemplates = @{
+    'agent-advisor-codex-luna-implementer.toml' = '5fd2257609f6876d6a8671159ee30312eb6bc8b30b006adc68140bf62b44d519'
+    'agent-advisor-codex-terra-implementer.toml' = '337fe5a2b7235af472bc493c3b5d8a1809c1ebdb32bd4e74df436d18517b3ee0'
+    'agent-advisor-codex-sol-reviewer.toml' = 'd8574e9458594047cfef63f7836953166d9a03b5003ad092df4df6412e60aef6'
+}
 $roleFiles = [ordered]@{
     luna = 'agent-advisor-codex-luna-implementer.toml'
     terra = 'agent-advisor-codex-terra-implementer.toml'
@@ -79,7 +87,7 @@ if ($Check) {
 }
 
 foreach ($role in $roleFiles.Keys) {
-    if ($roles[$role].State -notin @('missing', 'current')) { Stop-Install "$role destination is $($roles[$role].State) and will not be replaced: $($roles[$role].Destination)" }
+    if ($roles[$role].State -notin @('missing', 'current', 'outdated')) { Stop-Install "$role destination is $($roles[$role].State) and will not be replaced: $($roles[$role].Destination)" }
 }
 if (-not (Test-Exists $TargetDir)) { [IO.Directory]::CreateDirectory($TargetDir) | Out-Null }
 if ((Test-Reparse $TargetDir) -or -not (Test-Path -LiteralPath $TargetDir -PathType Container)) { Stop-Install "target directory changed after preflight: $TargetDir" }
@@ -91,9 +99,18 @@ foreach ($role in $roleFiles.Keys) {
     $stage = Join-Path $TargetDir ('.agent-advisor-codex-agent.' + [guid]::NewGuid().ToString('N'))
     Copy-Item -LiteralPath $entry.Template -Destination $stage
     try {
-        if (Test-Exists $entry.Destination) { Stop-Install "destination appeared after preflight: $($entry.Destination)" }
-        [IO.File]::Move($stage, $entry.Destination)
-        Write-Host "INSTALLED: $($entry.Destination)"
+        if ($entry.State -eq 'outdated') {
+            $previousHash = $previousTemplates[$roleFiles[$role]]
+            $backup = "$($entry.Destination).bak-$($previousHash.Substring(0, 8))"
+            if ((Test-Exists $backup) -and ((Test-Reparse $backup) -or (Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash -ne $previousHash)) { Stop-Install "backup path is already used by another file: $backup" }
+            [IO.File]::Copy($entry.Destination, $backup, $true)
+            [IO.File]::Move($stage, $entry.Destination, $true)
+            Write-Host "UPGRADED: $($entry.Destination) (previous file: $backup)"
+        } else {
+            if (Test-Exists $entry.Destination) { Stop-Install "destination appeared after preflight: $($entry.Destination)" }
+            [IO.File]::Move($stage, $entry.Destination)
+            Write-Host "INSTALLED: $($entry.Destination)"
+        }
     } finally {
         if (Test-Exists $stage) { Remove-Item -LiteralPath $stage -Force }
     }

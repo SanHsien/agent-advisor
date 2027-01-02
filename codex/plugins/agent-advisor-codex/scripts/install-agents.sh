@@ -43,11 +43,28 @@ role_file() {
     *) fail "unknown role: $1" ;;
   esac
 }
+# SHA-256 of the templates shipped in 1.1.2. Only these exact bytes may be upgraded;
+# a profile the user edited stays a conflict.
+previous_hash() {
+  case "$1" in
+    *luna-implementer.toml) printf '%s\n' 5fd2257609f6876d6a8671159ee30312eb6bc8b30b006adc68140bf62b44d519 ;;
+    *terra-implementer.toml) printf '%s\n' 337fe5a2b7235af472bc493c3b5d8a1809c1ebdb32bd4e74df436d18517b3ee0 ;;
+    *sol-reviewer.toml) printf '%s\n' d8574e9458594047cfef63f7836953166d9a03b5003ad092df4df6412e60aef6 ;;
+  esac
+}
+file_hash() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum < "$1" | cut -c1-64
+  else shasum -a 256 < "$1" | cut -c1-64
+  fi
+}
 state() {
   destination=$1 template=$2
   [ -e "$destination" ] || { printf '%s\n' missing; return; }
   [ -f "$destination" ] && [ ! -L "$destination" ] || { printf '%s\n' unsafe; return; }
-  if cmp -s "$destination" "$template"; then printf '%s\n' current; else printf '%s\n' conflict; fi
+  if cmp -s "$destination" "$template"; then printf '%s\n' current
+  elif [ "$(file_hash "$destination")" = "$(previous_hash "$template")" ]; then printf '%s\n' outdated
+  else printf '%s\n' conflict
+  fi
 }
 
 roles='luna terra sol'
@@ -71,7 +88,7 @@ fi
 for role in $roles; do
   file=$(role_file "$role")
   current=$(state "$target_dir/$file" "$template_dir/$file")
-  case "$current" in missing|current) ;; *) fail "$role destination is $current and will not be replaced: $target_dir/$file" ;; esac
+  case "$current" in missing|current|outdated) ;; *) fail "$role destination is $current and will not be replaced: $target_dir/$file" ;; esac
 done
 mkdir -p -- "$target_dir"
 [ -d "$target_dir" ] && [ ! -L "$target_dir" ] || fail "target directory changed after preflight: $target_dir"
@@ -82,14 +99,25 @@ for role in $roles; do
   template=$template_dir/$file
   current=$(state "$destination" "$template")
   if [ "$current" = current ]; then printf '%s\n' "ALREADY CURRENT: $destination"; continue; fi
-  [ "$current" = missing ] || fail "$role destination changed after preflight."
+  case "$current" in missing|outdated) ;; *) fail "$role destination changed after preflight." ;; esac
   staged=$(mktemp "$target_dir/.agent-advisor-codex-agent.XXXXXX") || fail "could not stage $role"
   trap 'rm -f -- "$staged"' EXIT HUP INT TERM
   cp -- "$template" "$staged"
-  [ ! -e "$destination" ] || fail "destination appeared after preflight: $destination"
-  mv -- "$staged" "$destination"
+  if [ "$current" = outdated ]; then
+    previous=$(previous_hash "$template")
+    backup=$destination.bak-$(printf '%s' "$previous" | cut -c1-8)
+    if [ -e "$backup" ] || [ -L "$backup" ]; then
+      [ -f "$backup" ] && [ ! -L "$backup" ] && [ "$(file_hash "$backup")" = "$previous" ] || fail "backup path is already used by another file: $backup"
+    fi
+    cp -- "$destination" "$backup"
+    mv -f -- "$staged" "$destination"
+    printf '%s\n' "UPGRADED: $destination (previous file: $backup)"
+  else
+    [ ! -e "$destination" ] || fail "destination appeared after preflight: $destination"
+    mv -- "$staged" "$destination"
+    printf '%s\n' "INSTALLED: $destination"
+  fi
   trap - EXIT HUP INT TERM
-  printf '%s\n' "INSTALLED: $destination"
 done
 
 for role in $roles; do

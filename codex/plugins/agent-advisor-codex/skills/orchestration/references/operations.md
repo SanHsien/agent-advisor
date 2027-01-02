@@ -10,9 +10,9 @@ The installed TOMLs are the source of truth:
 
 | Role type | Model | Effort | Use |
 |---|---|---|---|
-| agent_advisor_codex_luna_implementer | gpt-5.6-luna | max | Delegate/full bounded routine implementation |
-| agent_advisor_codex_terra_implementer | gpt-5.6-terra | high | Delegate/full judgment-heavy or high-risk implementation |
-| agent_advisor_codex_sol_reviewer | gpt-5.6-sol | high | Audit/full fresh review; requests read-only sandbox |
+| agent_advisor_codex_luna_implementer | gpt-6-luna | max | Delegate/full bounded routine implementation |
+| agent_advisor_codex_terra_implementer | gpt-6.1-terra | high | Delegate/full judgment-heavy or high-risk implementation |
+| agent_advisor_codex_sol_reviewer | gpt-6.2-sol | high | Audit/full fresh review; requests read-only sandbox |
 
 Native spawn requests name the role and use a fresh context:
 
@@ -91,8 +91,8 @@ sh "$installer" --check
 ~~~
 
 The installer is fail-closed and performs its own post-install exactness check. It
-recognizes only byte-exact historical templates, including the shipped v0.2.0 profiles
-and the v0.5.0 Luna/Terra profiles during a v0.5.1 update. Modified/unsafe/nonregular/
+replaces only byte-exact 1.1.2 templates, after saving each one beside it as
+`<file>.bak-<first 8 hash characters>`. Modified/unsafe/nonregular/
 symlinked/conflicting destinations remain refusals, and all mutations are preflighted.
 
 The root emits one machine-auditable declaration before its first task tool call:
@@ -257,6 +257,6 @@ git status --short
 git diff --stat
 ~~~
 
-The verifier covers the Agent Advisor for Codex 1.1.2 manifest, exact three-role
+The verifier covers the Agent Advisor for Codex 1.1.3 manifest, exact three-role
 TOMLs, selective-routing and primary-attestation contracts, installer safety fixtures,
 JSON/TOML validity, and shell syntax.

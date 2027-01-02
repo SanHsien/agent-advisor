@@ -29,15 +29,15 @@ Assert-True ($rootMarket.plugins[0].name -eq 'agent-advisor-codex') 'root Codex 
 Assert-True ($rootMarket.plugins[0].source.path -eq './codex/plugins/agent-advisor-codex') 'root Codex source is wrong'
 Assert-True ($localMarket.plugins[0].source.path -eq './plugins/agent-advisor-codex') 'Codex-local source is wrong'
 Assert-True ($manifest.name -eq 'agent-advisor-codex') 'manifest plugin ID is wrong'
-Assert-True ($manifest.version -eq '1.1.2') 'manifest version changed unexpectedly'
+Assert-True ($manifest.version -eq '1.1.3') 'manifest version changed unexpectedly'
 Assert-True ($manifest.interface.displayName -eq 'Agent Advisor for Codex') 'manifest product name is wrong'
 Assert-True ($manifest.author.name -eq 'Daniel McAteer') 'original author attribution is missing'
 Write-Host 'PASS: Codex marketplace, manifest, product name, and attribution'
 
 $expected = [ordered]@{
-    'agent-advisor-codex-luna-implementer.toml' = @('agent_advisor_codex_luna_implementer', 'gpt-5.6-luna', 'max')
-    'agent-advisor-codex-terra-implementer.toml' = @('agent_advisor_codex_terra_implementer', 'gpt-5.6-terra', 'high')
-    'agent-advisor-codex-sol-reviewer.toml' = @('agent_advisor_codex_sol_reviewer', 'gpt-5.6-sol', 'high')
+    'agent-advisor-codex-luna-implementer.toml' = @('agent_advisor_codex_luna_implementer', 'gpt-6-luna', 'max')
+    'agent-advisor-codex-terra-implementer.toml' = @('agent_advisor_codex_terra_implementer', 'gpt-6.1-terra', 'high')
+    'agent-advisor-codex-sol-reviewer.toml' = @('agent_advisor_codex_sol_reviewer', 'gpt-6.2-sol', 'high')
 }
 $actual = @(Get-ChildItem -LiteralPath $agentsDir -File -Filter '*.toml' | Sort-Object Name | Select-Object -ExpandProperty Name)
 Assert-True (($actual -join '|') -eq (($expected.Keys | Sort-Object) -join '|')) 'Codex role inventory differs from the exact three-role contract'
@@ -109,6 +109,29 @@ try {
     Invoke-ExpectedFailure { & $installer -TargetDir $clean -Check -CheckRole terra } 'modified selected role is refused'
     & $installer -TargetDir $clean -Check -CheckRole luna -CheckRole sol
     Invoke-ExpectedFailure { & $installer -TargetDir $clean } 'conflicting install is refused'
+
+    # A 1.1.2 profile is the shipped template with the old model name.
+    $upgrade = Join-Path $fixtureRoot 'upgrade'
+    $oldModels = [ordered]@{ 'luna-implementer' = @('gpt-6-luna', 'gpt-5.6-luna'); 'terra-implementer' = @('gpt-6.1-terra', 'gpt-5.6-terra'); 'sol-reviewer' = @('gpt-6.2-sol', 'gpt-5.6-sol') }
+    & $installer -TargetDir $upgrade
+    foreach ($name in $oldModels.Keys) {
+        $path = Join-Path $upgrade "agent-advisor-codex-$name.toml"
+        [IO.File]::WriteAllText($path, [IO.File]::ReadAllText($path).Replace($oldModels[$name][0], $oldModels[$name][1]))
+    }
+    Invoke-ExpectedFailure { & $installer -TargetDir $upgrade -Check } 'outdated roles do not pass the check'
+    $lunaPath = Join-Path $upgrade 'agent-advisor-codex-luna-implementer.toml'
+    $lunaOld = [IO.File]::ReadAllText($lunaPath)
+    [IO.File]::WriteAllText($lunaPath, $lunaOld + "# mine`n")
+    Invoke-ExpectedFailure { & $installer -TargetDir $upgrade } 'edited 1.1.2 profile is refused'
+    Assert-True ([IO.File]::ReadAllText($lunaPath) -ceq ($lunaOld + "# mine`n")) 'edited profile was changed'
+    Assert-True (@(Get-ChildItem $upgrade -Filter '*.bak-*').Count -eq 0) 'refused upgrade left partial changes'
+    [IO.File]::WriteAllText($lunaPath, $lunaOld)
+    & $installer -TargetDir $upgrade
+    & $installer -TargetDir $upgrade -Check
+    & $installer -TargetDir $upgrade
+    $backups = @(Get-ChildItem $upgrade -Filter '*.bak-*')
+    Assert-True ($backups.Count -eq 3) 'upgrade did not keep one backup per role'
+    Assert-True ([IO.File]::ReadAllText(($backups | Where-Object Name -Like '*luna*').FullName) -ceq $lunaOld) 'backup differs from the previous profile'
     Write-Host 'PASS: Codex inspector and fail-closed installer fixtures'
 } finally {
     if ($hadCodexHome) { $env:CODEX_HOME = $previousCodexHome } else { Remove-Item Env:CODEX_HOME -ErrorAction SilentlyContinue }

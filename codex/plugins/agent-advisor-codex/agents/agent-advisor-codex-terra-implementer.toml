@@ -1,6 +1,6 @@
 name = "agent_advisor_codex_terra_implementer"
 description = "Agent Advisor for Codex's explicit high-complexity escalation lane for judgment-heavy or high-risk work."
-model = "gpt-5.6-terra"
+model = "gpt-6.1-terra"
 model_reasoning_effort = "high"
 
 developer_instructions = """

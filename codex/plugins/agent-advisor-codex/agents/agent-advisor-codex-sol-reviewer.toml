@@ -1,6 +1,6 @@
 name = "agent_advisor_codex_sol_reviewer"
 description = "Agent Advisor for Codex's fresh, read-only final review lane for inspected diffs and evidence."
-model = "gpt-5.6-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 

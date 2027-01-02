@@ -9,6 +9,12 @@ The Codex edition is derived from
 
 ---
 
+## 2027-01-02 — Codex auxiliary roles use current models
+
+The three Codex auxiliary roles now pin GPT-6 Luna / max, GPT-6.1 Terra / high and GPT-6.2 Sol / high. OpenAI retired GPT-5.6 Sol and Terra on 2026-12-23. These are the same tiers at lower credit prices, with reasoning effort unchanged. All three were called with the desktop Codex CLI on 2027-01-02; the standalone 0.150.0 CLI is too old and returns `model_not_found` for every current model.
+
+The installer now upgrades role files that match the 1.1.2 templates byte for byte, after saving a backup. Files the user edited are still refused. The Codex plugin is now 1.1.3.
+
 ## 2026-12-23 — Codex model advisory hook could not start on Windows
 
 `hooks.json` used `$PLUGIN_ROOT`, which neither cmd nor PowerShell expands, so every prompt showed `UserPromptSubmit Failed`. It now uses `${PLUGIN_ROOT}`, which Codex expands itself, plus `commandWindows` (using `python`). A regression test starts the registered command in a real shell. The Codex plugin is now 1.1.2; the hook must be trusted again after updating.
